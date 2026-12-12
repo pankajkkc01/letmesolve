@@ -1,8 +1,7 @@
-// Boot: mobile nav toggle, case studies fetched from Supabase, and a
-// placeholder handler for the contact form. The form starts POSTing to
-// /api/enquiry for real in Phase 4 — until then it just tells the visitor
-// to email directly instead of failing silently.
-import { loadProjects, loadClientLogos } from "./data.js";
+// Boot: mobile nav toggle, case studies + client logos (content.js), and the
+// contact form (form.js -> POST /api/enquiry).
+import { initContactForm } from "./form.js";
+import { projects, clientLogos } from "./content.js";
 import { renderProjects, renderClientLogos } from "./render.js";
 
 function initNavToggle() {
@@ -44,53 +43,7 @@ function showToast(message, variant = "success") {
   }, 4000);
 }
 
-function initContactFormPlaceholder() {
-  const form = document.getElementById("contact-form");
-  if (!form) return;
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    showToast("Not live yet — email info@letmesolve.in for now.", "error");
-  });
-}
-
-/**
- * Local-only design preview: on localhost with ?demo=1 in the URL, renders
- * fictional sample case studies instead of hitting Supabase, so the Work
- * section can be reviewed fully populated. Never active on the deployed
- * site — demoData.js isn't even fetched unless both conditions hold.
- */
-function isLocalDemoMode() {
-  const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  return isLocalHost && new URLSearchParams(window.location.search).get("demo") === "1";
-}
-
-async function initWork() {
-  if (isLocalDemoMode()) {
-    const { demoProjects } = await import("./demoData.js");
-    renderProjects(demoProjects);
-    return;
-  }
-
-  const projects = await loadProjects();
-  renderProjects(projects);
-}
-
-/**
- * "Trusted by" strip — independent of case studies (see docs/supabase-schema.sql).
- */
-async function initTrustedBy() {
-  if (isLocalDemoMode()) {
-    const { demoClientLogos } = await import("./demoData.js");
-    renderClientLogos(demoClientLogos);
-    return;
-  }
-
-  const logos = await loadClientLogos();
-  renderClientLogos(logos);
-}
-
 initNavToggle();
-initContactFormPlaceholder();
-initWork();
-initTrustedBy();
+initContactForm(showToast);
+renderProjects(projects);
+renderClientLogos(clientLogos);
