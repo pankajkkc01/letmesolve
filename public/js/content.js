@@ -52,4 +52,18 @@ export const clientLogos = [
 //           video_url (YouTube / Vimeo link or .mp4 — adds a play button),
 //           testimonial, testimonial_name, testimonial_linkedin_url
 // Leave a field out (or null) and that part of the card simply doesn't render.
-export const projects = [];
+export const projects = [
+  {
+    name: "Ecoste HRMS",
+    client: "Ecoste",
+    industry: "HR & attendance",
+    role: "Solo builder",
+    problem:
+      "Attendance ran on **thumb and card machines** fixed in the office. **Field staff** were invisible, employees **couldn't check their own attendance**, and **HR lost hours** collecting and fixing data.",
+    built:
+      "A web HRMS where staff **mark attendance from their phone with GPS**. See **exactly where field staff are**, view **daily and monthly attendance and leave in one click**, and run the full attendance pipeline with **no hardware**.",
+    impact: "Used daily by ~300 staff — no punch machines, attendance in one click.",
+    tech_tags: ["React", "Vite", "Supabase", "Vercel"],
+    // TODO: screenshot_url, testimonial + testimonial_name (founder's real words), video_url
+  },
+];

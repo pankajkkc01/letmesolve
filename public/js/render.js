@@ -9,6 +9,12 @@ function escapeHtml(value) {
   return div.innerHTML;
 }
 
+// Escapes text, then turns **word** into <strong>word</strong> so copy in
+// content.js can highlight key phrases.
+function richText(value) {
+  return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
 function renderTechTags(tags) {
   if (!tags || tags.length === 0) return "";
   const chips = tags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("");
@@ -132,8 +138,8 @@ function renderCard(project) {
           <h3 class="card-title">${escapeHtml(project.name)}</h3>
           ${meta ? `<span class="case-meta">${meta}</span>` : ""}
         </div>
-        ${project.problem ? `<p class="case-block"><strong>Problem:</strong> ${escapeHtml(project.problem)}</p>` : ""}
-        ${project.built ? `<p class="case-block"><strong>Built:</strong> ${escapeHtml(project.built)}</p>` : ""}
+        ${project.problem ? `<p class="case-block"><strong>Problem:</strong> ${richText(project.problem)}</p>` : ""}
+        ${project.built ? `<p class="case-block"><strong>Built:</strong> ${richText(project.built)}</p>` : ""}
         ${renderTechTags(project.tech_tags)}
         ${roleYear ? `<p class="case-role">${escapeHtml(roleYear)}</p>` : ""}
         ${renderTestimonial(project)}
