@@ -54,10 +54,70 @@ function renderWindow(project) {
       </div>
       <div class="case-media">
         ${media}
+        ${renderPlayButton(project)}
         ${impactBadge}
       </div>
     </div>
   `;
+}
+
+/**
+ * Video frame. A project with a `video_url` gets a play button over its
+ * screenshot; clicking opens the walkthrough in a modal (see initVideoModal).
+ * Accepts YouTube / Vimeo links or a direct .mp4/.webm file. Projects without
+ * a video_url simply show no button, so videos can be added one by one later.
+ */
+function toEmbed(url) {
+  try {
+    const u = new URL(url, window.location.href);
+    const host = u.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1)}?autoplay=1&rel=0` };
+    if (host.endsWith("youtube.com")) {
+      const id = u.searchParams.get("v") || u.pathname.split("/").pop();
+      return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` };
+    }
+    if (host === "vimeo.com") return { type: "iframe", src: `https://player.vimeo.com/video/${u.pathname.split("/").pop()}?autoplay=1` };
+    if (/\.(mp4|webm)$/i.test(u.pathname)) return { type: "video", src: u.href };
+  } catch (e) {
+    /* fall through */
+  }
+  return null;
+}
+
+function renderPlayButton(project) {
+  if (!project.video_url) return "";
+  return `<button type="button" class="case-play" data-video="${escapeHtml(project.video_url)}" data-title="${escapeHtml(project.name)}" aria-label="Play walkthrough: ${escapeHtml(project.name)}">
+      <span class="case-play-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="case-play-label">Watch walkthrough</span>
+    </button>`;
+}
+
+let videoDialog;
+function initVideoModal() {
+  if (videoDialog) return;
+  videoDialog = document.createElement("dialog");
+  videoDialog.className = "video-modal";
+  videoDialog.innerHTML = `<button type="button" class="video-modal-close" aria-label="Close video">&times;</button><div class="video-modal-stage"></div>`;
+  document.body.appendChild(videoDialog);
+  const stage = videoDialog.querySelector(".video-modal-stage");
+
+  // Clearing the stage on close stops playback.
+  videoDialog.addEventListener("close", () => { stage.innerHTML = ""; });
+  videoDialog.addEventListener("click", (e) => {
+    if (e.target === videoDialog || e.target.closest(".video-modal-close")) videoDialog.close();
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".case-play");
+    if (!btn) return;
+    const embed = toEmbed(btn.dataset.video);
+    if (!embed) return;
+    const title = escapeHtml(btn.dataset.title);
+    stage.innerHTML = embed.type === "video"
+      ? `<video src="${escapeHtml(embed.src)}" controls autoplay playsinline></video>`
+      : `<iframe src="${escapeHtml(embed.src)}" title="${title} walkthrough" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    videoDialog.showModal();
+  });
 }
 
 function renderCard(project) {
@@ -76,11 +136,6 @@ function renderCard(project) {
         ${project.built ? `<p class="case-block"><strong>Built:</strong> ${escapeHtml(project.built)}</p>` : ""}
         ${renderTechTags(project.tech_tags)}
         ${roleYear ? `<p class="case-role">${escapeHtml(roleYear)}</p>` : ""}
-        ${
-          project.video_url
-            ? `<a class="contact-link" href="${escapeHtml(project.video_url)}" target="_blank" rel="noopener">Watch walkthrough →</a>`
-            : ""
-        }
         ${renderTestimonial(project)}
       </div>
     </article>
@@ -160,6 +215,7 @@ export function renderProjects(projects) {
     return;
   }
 
+  initVideoModal();
   const cardsHtml = projects.map(renderCard).join("");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
