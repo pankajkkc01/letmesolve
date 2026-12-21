@@ -61,9 +61,9 @@ export const projects = [
     problem:
       "Attendance ran on **thumb and card machines** fixed in the office. **Field staff** were invisible, employees **couldn't check their own attendance**, and **HR lost hours** collecting and fixing data.",
     built:
-      "A web HRMS where staff **mark attendance from their phone with GPS**. See **exactly where field staff are**, view **daily and monthly attendance and leave in one click**, and run the full attendance pipeline with **no hardware**.",
+      "A **web app + mobile app** where staff **mark attendance from their phone with GPS**. See **exactly where field staff are**, view **daily and monthly attendance and leave in one click**, and run the full attendance pipeline with **no hardware**.",
     impact: "Used daily by ~300 staff — no punch machines, attendance in one click.",
-    tech_tags: ["React", "Vite", "Supabase", "Vercel"],
+    tech_tags: ["Web app", "Mobile app", "React", "Vite", "Supabase", "Vercel"],
     // TODO: screenshot_url, testimonial + testimonial_name (founder's real words), video_url
   },
 ];
