@@ -104,4 +104,24 @@ export const projects = [
     ],
     // TODO: screenshots: [3-4 files], testimonial + testimonial_name, video_url
   },
+  {
+    name: "WPC Jali Installation Tracker",
+    client: "Ecoste",
+    industry: "WPC jali · manufacturing & installation",
+    role: "Solo builder",
+    headline: "Know **where every site supervisor is**, what got installed today and what's blocking it — **without calling anyone**.",
+    impact: "Client reported more repeat orders and higher customer satisfaction.",
+    questions: [
+      "Do you know where your site supervisors are right now — and whether they visited today?",
+      "Can you see today's installation progress and site constraints without making a single call?",
+      "Can your customer check the live status of their own project?",
+      "If material arrives damaged at a site, can you trace where it happened?",
+    ],
+    problem:
+      "The company **manufactures WPC jali** and moved into **installation**. Work runs **pan-India**, with a large field team that **never comes to the head office**. Management struggled to know **where each site supervisor was**, whether they **visited the site today**, what was **installed today**, and what was **holding the work up**.",
+    built:
+      "A **management dashboard** that puts the numbers in one place, so nobody has to **call every supervisor**: **supervisor visits**, the **daily installation report**, **today's site constraints**, **daily visit report (DPR) alerts**, **next-week planning**, **stock against plan**, and a **jali transport report** that shows where damage happened. The result: more **repeat orders**, happier customers and **more trust**.",
+    // TODO: tech_tags, platforms (web / mobile), under_the_hood bullets,
+    //       screenshots: [3-4 files], testimonial + testimonial_name, video_url
+  },
 ];
