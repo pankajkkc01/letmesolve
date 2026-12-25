@@ -27,9 +27,9 @@ export const clientLogos = [
     website_url: "https://ecoste.in", // TODO: confirm this is the right address
   },
   {
-    company_name: "metamask",
+    company_name: "Metamask",
     logo_url: "assets/logos/metamask.webp",
-    website_url: "https://metamask.io",
+    website_url: "https://metamask.co.in",
   },
   {
     company_name: "BookLeaf Publishing",
@@ -77,5 +77,31 @@ export const projects = [
     tech_tags: ["Web app", "Mobile app", "React", "Vite", "Supabase", "Vercel"],
     // TODO: screenshots: [3-4 files], testimonial + testimonial_name (founder's real words),
     //       video_url, under_the_hood bullets (1-2 hard technical decisions)
+  },
+  {
+    name: "Metal Façade Project Tracker",
+    client: "Metamask",
+    industry: "Metal façade · manufacturing & installation",
+    role: "Solo builder",
+    headline: "See **exactly where every customer project stands** — design, manufacturing or installation — live, without another status meeting.",
+    impact: "One live view of every project, from design to installation.",
+    questions: [
+      "Do you have to sit in meetings just to find out where a project stands?",
+      "Can you see right now which projects are stuck — at design, manufacturing or installation?",
+      "Is your team coordinating design, factory and site work through calls and scattered messages?",
+      "Do you control exactly who on your team can access which information?",
+    ],
+    problem:
+      "Metal façade work is **design-intensive**, and the company handles both **manufacturing and installation** — so it means constant coordination between the client and the end customer. Management had to **attend meetings and chase updates**, and keeping an eye on **every single project** that way wasn't possible for the owner.",
+    built:
+      "A full **internal web app** that tracks every project end to end. See **which customer project is at which stage** — design, manufacturing or installation — and **where it's stuck**, all in one **live status view**. It uses **secure login**, and an **admin panel** to add or remove access and reset or update passwords. It installs on a phone as a **progressive web app**, so it feels like a personal app.",
+    tech_tags: ["Web app", "PWA", "React", "Supabase", "Google Sheets", "API integrations"],
+    under_the_hood: [
+      "**Session-based login** for an internal-only tool — no public sign-up.",
+      "**Admin panel** to add or remove user access and reset or update passwords.",
+      "**Google Sheets connector** for the data the team already keeps in sheets.",
+      "**Progressive web app (PWA)** — installable, app-like experience from the browser.",
+    ],
+    // TODO: screenshots: [3-4 files], testimonial + testimonial_name, video_url
   },
 ];
