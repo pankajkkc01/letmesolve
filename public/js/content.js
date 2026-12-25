@@ -47,23 +47,34 @@ export const clientLogos = [
 // Case studies
 // ---------------------------------------------------------------------------
 // Required: name
-// Optional: client, industry, role, duration, problem, built, impact,
-//           tech_tags (array), screenshot_url (file in public/assets/projects/),
-//           video_url (YouTube / Vimeo link or .mp4 — adds a play button),
+// Tile (what everyone sees): name, client, industry, headline, impact,
+//           screenshot_url (file in public/assets/projects/),
 //           testimonial, testimonial_name, testimonial_linkedin_url
-// Leave a field out (or null) and that part of the card simply doesn't render.
+// "Get a deeper dive" popup: questions (array), video_url (YouTube / Vimeo
+//           link or .mp4), problem, built, tech_tags (array),
+//           under_the_hood (array of short bullets)
+// Use **double stars** in headline / problem / built / under_the_hood to bold.
+// Leave a field out (or null) and that part simply doesn't render.
 export const projects = [
   {
     name: "Ecoste HRMS",
     client: "Ecoste",
     industry: "HR & attendance",
     role: "Solo builder",
+    headline: "Know **where every field employee is** — without buying a single punch machine.",
+    impact: "Used daily by ~300 staff — attendance in one click.",
+    questions: [
+      "Do you have staff working outside the office — and can you see where they are right now?",
+      "Are you still paying for punch machines, or chasing attendance on paper and WhatsApp?",
+      "Can every employee check their own attendance and leave without asking HR?",
+      "How many hours does HR spend each month collecting and fixing attendance data?",
+    ],
     problem:
       "Attendance ran on **thumb and card machines** fixed in the office. **Field staff** were invisible, employees **couldn't check their own attendance**, and **HR lost hours** collecting and fixing data.",
     built:
       "A **web app + mobile app** where staff **mark attendance from their phone with GPS**. See **exactly where field staff are**, view **daily and monthly attendance and leave in one click**, and run the full attendance pipeline with **no hardware**.",
-    impact: "Used daily by ~300 staff — no punch machines, attendance in one click.",
     tech_tags: ["Web app", "Mobile app", "React", "Vite", "Supabase", "Vercel"],
-    // TODO: screenshot_url, testimonial + testimonial_name (founder's real words), video_url
+    // TODO: screenshot_url, testimonial + testimonial_name (founder's real words),
+    //       video_url, under_the_hood bullets (1-2 hard technical decisions)
   },
 ];

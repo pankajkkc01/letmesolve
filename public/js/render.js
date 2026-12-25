@@ -39,7 +39,32 @@ function renderTestimonial(project) {
   `;
 }
 
-function renderWindow(project) {
+/**
+ * Video: accepts YouTube / Vimeo links or a direct .mp4/.webm file.
+ * Returns null for anything else so a bad link renders nothing.
+ */
+function toEmbed(url) {
+  try {
+    const u = new URL(url, window.location.href);
+    const host = u.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1)}?rel=0` };
+    if (host.endsWith("youtube.com")) {
+      const id = u.searchParams.get("v") || u.pathname.split("/").pop();
+      return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${id}?rel=0` };
+    }
+    if (host === "vimeo.com") return { type: "iframe", src: `https://player.vimeo.com/video/${u.pathname.split("/").pop()}` };
+    if (/\.(mp4|webm)$/i.test(u.pathname)) return { type: "video", src: u.href };
+  } catch (e) {
+    /* fall through */
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Tile: only the attention-grabbing part. Everything else lives in the popup.
+// ---------------------------------------------------------------------------
+
+function renderWindow(project, index) {
   const label = escapeHtml(project.client || project.industry || project.name);
   const media = project.screenshot_url
     ? `<img src="${escapeHtml(project.screenshot_url)}" alt="${escapeHtml(project.name)} screenshot" loading="lazy" />`
@@ -52,6 +77,10 @@ function renderWindow(project) {
       </span>`
     : "";
 
+  const play = project.video_url
+    ? `<span class="case-play-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`
+    : "";
+
   return `
     <div class="case-window">
       <div class="case-window-bar">
@@ -60,92 +89,132 @@ function renderWindow(project) {
       </div>
       <div class="case-media">
         ${media}
-        ${renderPlayButton(project)}
+        <button type="button" class="case-open-media" data-dive="${index}" tabindex="-1" aria-hidden="true">${play}</button>
         ${impactBadge}
       </div>
     </div>
   `;
 }
 
-/**
- * Video frame. A project with a `video_url` gets a play button over its
- * screenshot; clicking opens the walkthrough in a modal (see initVideoModal).
- * Accepts YouTube / Vimeo links or a direct .mp4/.webm file. Projects without
- * a video_url simply show no button, so videos can be added one by one later.
- */
-function toEmbed(url) {
-  try {
-    const u = new URL(url, window.location.href);
-    const host = u.hostname.replace(/^www\./, "");
-    if (host === "youtu.be") return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1)}?autoplay=1&rel=0` };
-    if (host.endsWith("youtube.com")) {
-      const id = u.searchParams.get("v") || u.pathname.split("/").pop();
-      return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` };
-    }
-    if (host === "vimeo.com") return { type: "iframe", src: `https://player.vimeo.com/video/${u.pathname.split("/").pop()}?autoplay=1` };
-    if (/\.(mp4|webm)$/i.test(u.pathname)) return { type: "video", src: u.href };
-  } catch (e) {
-    /* fall through */
-  }
-  return null;
-}
-
-function renderPlayButton(project) {
-  if (!project.video_url) return "";
-  return `<button type="button" class="case-play" data-video="${escapeHtml(project.video_url)}" data-title="${escapeHtml(project.name)}" aria-label="Play walkthrough: ${escapeHtml(project.name)}">
-      <span class="case-play-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
-      <span class="case-play-label">Watch walkthrough</span>
-    </button>`;
-}
-
-let videoDialog;
-function initVideoModal() {
-  if (videoDialog) return;
-  videoDialog = document.createElement("dialog");
-  videoDialog.className = "video-modal";
-  videoDialog.innerHTML = `<button type="button" class="video-modal-close" aria-label="Close video">&times;</button><div class="video-modal-stage"></div>`;
-  document.body.appendChild(videoDialog);
-  const stage = videoDialog.querySelector(".video-modal-stage");
-
-  // Clearing the stage on close stops playback.
-  videoDialog.addEventListener("close", () => { stage.innerHTML = ""; });
-  videoDialog.addEventListener("click", (e) => {
-    if (e.target === videoDialog || e.target.closest(".video-modal-close")) videoDialog.close();
-  });
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".case-play");
-    if (!btn) return;
-    const embed = toEmbed(btn.dataset.video);
-    if (!embed) return;
-    const title = escapeHtml(btn.dataset.title);
-    stage.innerHTML = embed.type === "video"
-      ? `<video src="${escapeHtml(embed.src)}" controls autoplay playsinline></video>`
-      : `<iframe src="${escapeHtml(embed.src)}" title="${title} walkthrough" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-    videoDialog.showModal();
-  });
-}
-
-function renderCard(project) {
+function renderCard(project, index) {
   const meta = [project.client, project.industry].filter(Boolean).join(" · ");
-  const roleYear = [project.role, project.duration].filter(Boolean).join(" · ");
 
   return `
     <article class="card case-card">
-      ${renderWindow(project)}
+      ${renderWindow(project, index)}
       <div class="case-body">
         <div class="case-head">
           <h3 class="card-title">${escapeHtml(project.name)}</h3>
-          ${meta ? `<span class="case-meta">${meta}</span>` : ""}
+          ${meta ? `<span class="case-meta">${escapeHtml(meta)}</span>` : ""}
         </div>
-        ${project.problem ? `<p class="case-block"><strong>Problem:</strong> ${richText(project.problem)}</p>` : ""}
-        ${project.built ? `<p class="case-block"><strong>Built:</strong> ${richText(project.built)}</p>` : ""}
-        ${renderTechTags(project.tech_tags)}
-        ${roleYear ? `<p class="case-role">${escapeHtml(roleYear)}</p>` : ""}
+        ${project.headline ? `<p class="case-hook">${richText(project.headline)}</p>` : ""}
         ${renderTestimonial(project)}
+        <button type="button" class="btn btn-secondary case-dive-btn" data-dive="${index}" aria-haspopup="dialog">Get a deeper dive <span aria-hidden="true">→</span></button>
       </div>
     </article>
   `;
+}
+
+// ---------------------------------------------------------------------------
+// Popup: "deeper dive" for one project.
+// ---------------------------------------------------------------------------
+
+function renderDive(project) {
+  const meta = [project.client, project.industry].filter(Boolean).join(" · ");
+  const embed = project.video_url ? toEmbed(project.video_url) : null;
+  const title = escapeHtml(project.name);
+
+  const questions =
+    project.questions && project.questions.length
+      ? `<section class="dive-section dive-questions">
+          <h4>Sound familiar?</h4>
+          <ul>${project.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join("")}</ul>
+        </section>`
+      : "";
+
+  const video = embed
+    ? `<section class="dive-section">
+        <h4>See it working</h4>
+        <div class="dive-video">${
+          embed.type === "video"
+            ? `<video src="${escapeHtml(embed.src)}" controls playsinline preload="metadata"></video>`
+            : `<iframe src="${escapeHtml(embed.src)}" title="${title} walkthrough" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+        }</div>
+      </section>`
+    : "";
+
+  const story = [
+    project.problem ? `<p><strong>The problem:</strong> ${richText(project.problem)}</p>` : "",
+    project.built ? `<p><strong>What I built:</strong> ${richText(project.built)}</p>` : "",
+  ].join("");
+
+  const hoodItems = (project.under_the_hood || []).map((i) => `<li>${richText(i)}</li>`).join("");
+  const hasHood = hoodItems || (project.tech_tags && project.tech_tags.length);
+  const hood = hasHood
+    ? `<details class="dive-hood">
+        <summary>Under the hood <span>for engineers &amp; hiring managers</span></summary>
+        ${renderTechTags(project.tech_tags)}
+        ${hoodItems ? `<ul>${hoodItems}</ul>` : ""}
+      </details>`
+    : "";
+
+  return `
+    <header class="dive-header">
+      ${meta ? `<span class="case-meta">${escapeHtml(meta)}</span>` : ""}
+      <h3 id="dive-title">${title}</h3>
+      ${project.headline ? `<p class="dive-lead">${richText(project.headline)}</p>` : ""}
+    </header>
+    ${questions}
+    ${video}
+    ${story ? `<section class="dive-section dive-story">${story}</section>` : ""}
+    ${renderTestimonial(project)}
+    ${hood}
+    <div class="dive-cta">
+      <p>Dealing with something similar?</p>
+      <button type="button" class="btn btn-primary" data-dive-contact>Tell me about it</button>
+    </div>
+  `;
+}
+
+let diveDialog;
+let diveBody;
+let diveProjects = [];
+
+function initDiveModal() {
+  if (diveDialog) return;
+  diveDialog = document.createElement("dialog");
+  diveDialog.className = "dive-modal";
+  diveDialog.setAttribute("aria-labelledby", "dive-title");
+  diveDialog.innerHTML = `<button type="button" class="dive-close" aria-label="Close">&times;</button><div class="dive-body"></div>`;
+  document.body.appendChild(diveDialog);
+  diveBody = diveDialog.querySelector(".dive-body");
+
+  // Clearing the body on close also stops any playing video.
+  diveDialog.addEventListener("close", () => { diveBody.innerHTML = ""; });
+
+  diveDialog.addEventListener("click", (e) => {
+    if (e.target === diveDialog || e.target.closest(".dive-close")) return diveDialog.close();
+
+    if (e.target.closest("[data-dive-contact]")) {
+      const name = diveDialog.dataset.project;
+      diveDialog.close();
+      const problem = document.getElementById("problem");
+      if (problem && !problem.value.trim()) problem.value = `I saw your ${name} project and have a similar problem: `;
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      problem?.focus({ preventScroll: true });
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-dive]");
+    if (!trigger) return;
+    const project = diveProjects[Number(trigger.dataset.dive)];
+    if (!project) return;
+    diveDialog.dataset.project = project.name;
+    diveBody.innerHTML = renderDive(project);
+    diveBody.scrollTop = 0;
+    diveDialog.showModal();
+  });
 }
 
 /**
@@ -221,7 +290,8 @@ export function renderProjects(projects) {
     return;
   }
 
-  initVideoModal();
+  diveProjects = projects;
+  initDiveModal();
   const cardsHtml = projects.map(renderCard).join("");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
