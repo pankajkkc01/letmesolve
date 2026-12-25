@@ -48,7 +48,8 @@ export const clientLogos = [
 // ---------------------------------------------------------------------------
 // Required: name
 // Tile (what everyone sees): name, client, industry, headline, impact,
-//           screenshot_url (file in public/assets/projects/),
+//           screenshots (array of 3-4 files in public/assets/projects/ — they
+//           change by themselves, with left/right arrows, on tile and popup),
 //           testimonial, testimonial_name, testimonial_linkedin_url
 // "Get a deeper dive" popup: questions (array), video_url (YouTube / Vimeo
 //           link or .mp4), problem, built, tech_tags (array),
@@ -74,7 +75,7 @@ export const projects = [
     built:
       "A **web app + mobile app** where staff **mark attendance from their phone with GPS**. See **exactly where field staff are**, view **daily and monthly attendance and leave in one click**, and run the full attendance pipeline with **no hardware**.",
     tech_tags: ["Web app", "Mobile app", "React", "Vite", "Supabase", "Vercel"],
-    // TODO: screenshot_url, testimonial + testimonial_name (founder's real words),
+    // TODO: screenshots: [3-4 files], testimonial + testimonial_name (founder's real words),
     //       video_url, under_the_hood bullets (1-2 hard technical decisions)
   },
 ];

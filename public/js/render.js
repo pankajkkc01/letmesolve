@@ -61,15 +61,88 @@ function toEmbed(url) {
 }
 
 // ---------------------------------------------------------------------------
+// Screenshot slider: changes by itself, with left/right arrows. Used on the
+// tile and again inside the popup. `screenshots` is an array of file paths;
+// the older single `screenshot_url` still works as a one-image list.
+// ---------------------------------------------------------------------------
+
+function projectShots(project) {
+  if (project.screenshots && project.screenshots.length) return project.screenshots;
+  return project.screenshot_url ? [project.screenshot_url] : [];
+}
+
+function renderSlides(project) {
+  const shots = projectShots(project);
+  if (shots.length === 0) {
+    return `<div class="case-media-placeholder" aria-hidden="true">${escapeHtml((project.name || "?").charAt(0).toUpperCase())}</div>`;
+  }
+
+  const imgs = shots
+    .map(
+      (src, i) =>
+        `<img class="slide${i === 0 ? " is-active" : ""}" src="${escapeHtml(src)}" alt="${escapeHtml(project.name)} screenshot ${i + 1} of ${shots.length}" ${i === 0 ? "" : 'loading="lazy"'} />`
+    )
+    .join("");
+  if (shots.length === 1) return imgs;
+
+  const dots = shots.map((_, i) => `<span class="slider-dot${i === 0 ? " is-active" : ""}"></span>`).join("");
+  return `
+    ${imgs}
+    <button type="button" class="slider-arrow slider-prev" data-slide-dir="-1" aria-label="Previous screenshot">&#8249;</button>
+    <button type="button" class="slider-arrow slider-next" data-slide-dir="1" aria-label="Next screenshot">&#8250;</button>
+    <div class="slider-dots" aria-hidden="true">${dots}</div>
+  `;
+}
+
+function goToSlide(slider, step) {
+  const slides = slider.querySelectorAll(".slide");
+  if (slides.length < 2) return;
+  const dots = slider.querySelectorAll(".slider-dot");
+  const current = [...slides].findIndex((el) => el.classList.contains("is-active"));
+  const next = (current + step + slides.length) % slides.length;
+  slides[current].classList.remove("is-active");
+  dots[current]?.classList.remove("is-active");
+  slides[next].classList.add("is-active");
+  dots[next]?.classList.add("is-active");
+  slides[next].loading = "eager";
+}
+
+const SLIDE_MS = 4000;
+let slidersReady = false;
+
+function initSliders() {
+  if (slidersReady) return;
+  slidersReady = true;
+
+  // Arrows. Recording the click time stops auto-advance from fighting the user.
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-slide-dir]");
+    if (!btn) return;
+    const slider = btn.closest(".slider");
+    slider.dataset.touched = String(Date.now());
+    goToSlide(slider, Number(btn.dataset.slideDir));
+  });
+
+  // Auto-advance. Skipped for reduced-motion users, hidden tabs, and any
+  // slider the mouse is over or that has keyboard focus inside it.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) return;
+  setInterval(() => {
+    if (document.hidden) return;
+    document.querySelectorAll(".slider").forEach((slider) => {
+      if (slider.matches(":hover, :focus-within")) return;
+      if (Date.now() - Number(slider.dataset.touched || 0) < SLIDE_MS * 1.5) return;
+      goToSlide(slider, 1);
+    });
+  }, SLIDE_MS);
+}
+
+// ---------------------------------------------------------------------------
 // Tile: only the attention-grabbing part. Everything else lives in the popup.
 // ---------------------------------------------------------------------------
 
 function renderWindow(project, index) {
   const label = escapeHtml(project.client || project.industry || project.name);
-  const media = project.screenshot_url
-    ? `<img src="${escapeHtml(project.screenshot_url)}" alt="${escapeHtml(project.name)} screenshot" loading="lazy" />`
-    : `<div class="case-media-placeholder" aria-hidden="true">${escapeHtml((project.name || "?").charAt(0).toUpperCase())}</div>`;
-
   const impactBadge = project.impact
     ? `<span class="case-impact-badge">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
@@ -87,8 +160,8 @@ function renderWindow(project, index) {
         <span class="case-window-dots" aria-hidden="true"><span></span><span></span><span></span></span>
         <span class="case-window-url">${label}</span>
       </div>
-      <div class="case-media">
-        ${media}
+      <div class="case-media slider">
+        ${renderSlides(project)}
         <button type="button" class="case-open-media" data-dive="${index}" tabindex="-1" aria-hidden="true">${play}</button>
         ${impactBadge}
       </div>
@@ -123,6 +196,7 @@ function renderDive(project) {
   const meta = [project.client, project.industry].filter(Boolean).join(" · ");
   const embed = project.video_url ? toEmbed(project.video_url) : null;
   const title = escapeHtml(project.name);
+  const shots = projectShots(project);
 
   const questions =
     project.questions && project.questions.length
@@ -164,6 +238,7 @@ function renderDive(project) {
       <h3 id="dive-title">${title}</h3>
       ${project.headline ? `<p class="dive-lead">${richText(project.headline)}</p>` : ""}
     </header>
+    ${shots.length ? `<div class="dive-media slider">${renderSlides(project)}</div>` : ""}
     ${questions}
     ${video}
     ${story ? `<section class="dive-section dive-story">${story}</section>` : ""}
@@ -292,6 +367,7 @@ export function renderProjects(projects) {
 
   diveProjects = projects;
   initDiveModal();
+  initSliders();
   const cardsHtml = projects.map(renderCard).join("");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
