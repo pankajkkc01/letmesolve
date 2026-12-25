@@ -124,4 +124,30 @@ export const projects = [
     // TODO: tech_tags, platforms (web / mobile), under_the_hood bullets,
     //       screenshots: [3-4 files], testimonial + testimonial_name, video_url
   },
+  {
+    name: "Dealership ERP & CRM",
+    client: "Ecoste",
+    industry: "Dealer sales · custom ERP & CRM",
+    role: "Solo builder",
+    headline: "From **Zoho chaos to a custom ERP & CRM** built around how you sell — now closing **5–8 dealers a month**.",
+    impact: "No-show rate cut from 86% to 45% — now closing 5–8 dealers a month.",
+    questions: [
+      "Is your team's data scattered or messy in a tool that was never built around how you sell?",
+      "Are most of the meetings your team books ending in no-shows?",
+      "Do you know which stage every dealer lead is at — and what follow-up they get at each stage?",
+      "Can you see each salesperson's KPIs and ROI, or does it turn into blame games and firefighting?",
+      "Do you ever review how your salespeople actually pitch on calls?",
+    ],
+    problem:
+      "The client ran sales on **Zoho**, but the **team's data was completely messed up**. Setters made calls their own way, with no link to what the presenters needed, and **86% of booked meetings were no-shows**. **Staff KPIs and ROI weren't tracked**, so there was **no consistent closing**, **blame games** and constant **firefighting**.",
+    built:
+      "A **custom, light ERP & CRM** built exactly around the client's requirement: **easy to use, easy to modify, scalable and secure**. The **full buyer journey is mapped**, and at each stage management decides the right **drip marketing or kit**. It tracks **staff commission on closures**, gives **staff-wise KPIs with a dashboard**, and uses a **Callyzer integration** to analyse and audit each salesperson's pitch.",
+    under_the_hood: [
+      "Started from a **vague brief** — worked out the **full inputs and flow** with the client and matched exactly what they wanted.",
+      "**Callyzer integration** to analyse call pitches and audit salespeople on demand.",
+      "Commission and KPI tracking built into the same system, so there is **one source of truth** instead of scattered data.",
+    ],
+    // TODO: tech_tags, platforms, screenshots: [3-4 files],
+    //       testimonial + testimonial_name, video_url
+  },
 ];
