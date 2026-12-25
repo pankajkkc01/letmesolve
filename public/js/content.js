@@ -58,8 +58,8 @@ export const clientLogos = [
 // Leave a field out (or null) and that part simply doesn't render.
 export const projects = [
   {
-    name: "Ecoste HRMS",
-    client: "Ecoste",
+    name: "BCI HRMS",
+    client: "BCI",
     industry: "HR & attendance",
     role: "Solo builder",
     headline: "Know **where every field employee is** — without buying a single punch machine.",
